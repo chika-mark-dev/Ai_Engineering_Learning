@@ -13,7 +13,7 @@ My public learning log for becoming an AI engineer. I learn by building, so ever
 | # | Project | What I'm learning | Status |
 |---|---------|-------------------|--------|
 | 0 | CLI chatbot | LLM API calls, streaming, token counting, cost tracking, chat history limits | Done |
-| 1 | Prompt Notebook | Django + DRF API, Postgres, saving and versioning prompts | Planned |
+| 1 | Prompt Notebook | Django + DRF API, React frontend, Postgres, saving and versioning prompts | Planned |
 | 2 | Metered LLM Gateway | Usage limits, per-user billing, Redis, Celery background jobs | Planned |
 | 3 | Cited Docs RAG | Embeddings, pgvector, retrieval, answers with citations | Planned |
 | 4 | KnowledgeDesk | Multi-tenant RAG product that combines everything above | Planned |
@@ -27,14 +27,19 @@ A terminal chatbot using the OpenAI-compatible SDK with Groq.
 - Counts tokens with `tiktoken` and enforces limits
 - Keeps a sliding window of history so long chats don't overflow the context
 
-## Tech stack
+## Dev environment
 
-- Python 3.12, managed with [uv](https://docs.astral.sh/uv/)
-- Django + Django REST Framework
-- PostgreSQL with pgvector
-- Redis and Celery
-- Docker
-- Any LLM provider with an OpenAI-compatible API
+Everything runs on Ubuntu (WSL on Windows). My laptop has Intel graphics only, so there is no CUDA. PyTorch is the CPU build, which is enough for learning and for projects that call hosted models through an API. Heavy training goes to Google Colab or Kaggle.
+
+| Tool | Version | What I use it for |
+|------|---------|-------------------|
+| Python + [uv](https://docs.astral.sh/uv/) | 3.12 | Main language, packages, virtual environments |
+| PyTorch (CPU) | 2.15 | Neural networks and model experiments |
+| numpy, matplotlib, Jupyter | latest | Number crunching, charts, notebooks |
+| Node 22 + pnpm (via fnm) | 22 | TypeScript tools and agents |
+| Rust + cargo | 1.100 | Performance-critical code |
+| Julia | 1.13 | Maths foundations |
+| Git + GitHub | n/a | Version control and this public log |
 
 ## Getting started
 
@@ -44,32 +49,44 @@ cd Ai_Engineering_Learning
 
 uv venv
 source .venv/bin/activate
-uv pip install -r requirements.txt
+uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+uv pip install numpy matplotlib jupyter
 ```
 
-Each project folder has its own setup steps. Read its README first.
-
-### API keys
-
-Copy `.env.example` to `.env` and add your own key:
+Check the whole setup with one command:
 
 ```bash
-cp .env.example .env
+python verify.py
 ```
 
-Never commit `.env`. It is listed in `.gitignore`.
+It reports the Python version, whether numpy, matplotlib and torch import, whether CUDA is available (`False` is expected on my machine), and whether node, pnpm, rustc, cargo, julia and git are installed.
+
+If a tool shows as missing right after installing it, the terminal usually just needs its PATH reloaded (`source ~/.bashrc`).
 
 ## Repo structure
 
 ```text
 Ai_Engineering_Learning/
-├── 00-cli-chatbot/
-├── 01-prompt-notebook/
-├── 02-llm-gateway/
-├── 03-cited-docs-rag/
-├── 04-knowledgedesk/
-└── notes/
+├── verify.py        # environment checker
+├── hello/           # hello world in Python, Rust, Julia and TypeScript
+├── .gitignore
+└── README.md
 ```
+
+Project folders get added here as I build them.
+
+## Tech stack for the projects
+
+- Python 3.12, managed with uv
+- Django + Django REST Framework
+- PostgreSQL with pgvector
+- Redis and Celery
+- Docker
+- Any LLM provider with an OpenAI-compatible API
+
+## Secrets
+
+API keys go in a `.env` file, which is listed in `.gitignore`. This repo is public, so `.env` is never committed.
 
 ## How I work
 
